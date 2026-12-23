@@ -75,12 +75,19 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(), 0)
             control.assert_called_once_with("stop_booking.ps1")
 
-    def test_enable_requires_explicit_yes(self):
+    def test_explicit_start_requires_confirmation(self):
         with patch("booking_manager.prompt", side_effect=["5", "no", "0"]), \
              patch("booking_manager.load_schedule", return_value=load_schedule()), \
              patch("booking_manager.run_control") as control:
             self.assertEqual(main(), 0)
             control.assert_not_called()
+
+    def test_explicit_start_accepts_single_y(self):
+        with patch("booking_manager.prompt", side_effect=["5", "y", "0"]), \
+             patch("booking_manager.load_schedule", return_value=load_schedule()), \
+             patch("booking_manager.run_control") as control:
+            self.assertEqual(main(), 0)
+            control.assert_called_once_with("start_booking.ps1")
 
     def test_schedule_submenu_keeps_date_skip_and_send_time(self):
         import booking_manager

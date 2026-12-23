@@ -67,6 +67,8 @@ class SenderTests(unittest.TestCase):
         composer.return_value.press.assert_called_once_with("Enter")
         mark.assert_called_once_with(date(2026, 10, 19))
         context.return_value.close.assert_called_once()
+        # Scheduled sends run in an invisible browser by default.
+        self.assertTrue(context.call_args.kwargs["headless"])
 
     def test_paused_on_entry_never_opens_browser(self):
         code, composer, mark, browser, _ = self.invoke(paused=(True,))

@@ -6,7 +6,7 @@ Windows-only, text-based automation for sending badminton court booking requests
 
 ## Quick start: one file
 
-**After you have downloaded or cloned this repository**, double-click **`Enable Badminton Booking.cmd`** in the project folder. If you already have the Desktop launcher with the same name, use that instead.
+**After you have downloaded or cloned this repository**, double-click **`Enable Badminton Booking.cmd`** in the project folder (or the Desktop copy of the same name). The installer script can also place three more one-click Desktop shortcuts next to it: **Start Badminton Booking**, **Stop Badminton Booking**, and **Reauthenticate Facebook**.
 
 On first launch, it creates `.venv`, installs the pinned Python packages if needed, and makes your **local-only** settings file. It starts **PAUSED**: nothing is booked or sent automatically. Subsequent launches keep your configured schedule, Facebook session, Student IDs, and running/paused state unchanged.
 
@@ -18,9 +18,11 @@ The main menu is intentionally short:
 | **2** | Edit weekly bookings, date-specific skips/overrides, or send time |
 | **3** | Set your own Messenger conversation URL, enter Student IDs, and log in/check login |
 | **4** | View or edit your Student IDs (fully visible on your local console) |
-| **5** | Start automatic booking, with explicit `YES` confirmation |
+| **5** | Start automatic booking, confirmed with a single `y` |
 | **6** | Pause automatic booking indefinitely |
 | **0** | Exit without changing the booking state |
+
+The menu header shows your status plus a preview of the next configured booking (for example, "Next booking today 5:00 PM-6:30 PM; message sent 8:00 AM"). A first-time hint appears until your own conversation URL and Student IDs replace the synthetic example.
 
 **RUNNING** means automatic booking is enabled and waiting for its scheduled send time, not that a court is already booked. **PAUSED** means automatic booking is not enabled.
 
@@ -104,7 +106,7 @@ Or double-click **Enable Badminton Booking.cmd** (the recommended launcher). Use
 | 2 | Open the schedule submenu: weekly slots, date overrides/skips, and daily send time |
 | 3 | Configure your Messenger conversation, enter Student IDs, or log in/check login |
 | 4 | Show, replace, add, or remove Student IDs |
-| 5 | Start automatic sending (requires typing `YES`) |
+| 5 | Start automatic sending (confirmed with `y`) |
 | 6 | Pause sending indefinitely |
 | 0 | Exit without changing the task's state |
 
@@ -134,7 +136,7 @@ Check the saved login before enabling:
 .\.venv\Scripts\python.exe booking.py --check-auth
 ~~~
 
-This also opens Chrome briefly, checks that the composer is available, and closes without typing or sending any message. Avoid opening two automation/profile Chrome instances simultaneously. These checks confirm page access, **not** successful future message delivery or a confirmed badminton reservation.
+This check runs the same browser **invisibly (headless)** by default — no window appears — and closes without typing or sending any message. Add `--headed` to see the window during checks or a recovery send. Manual login (`--login`) always opens a visible Chrome window because you sign in yourself; scheduled sends also run invisibly. Avoid opening two automation/profile Chrome instances simultaneously. These checks confirm page access, **not** successful future message delivery or a confirmed badminton reservation.
 
 ## 6. Register a paused Windows task and install a Desktop launcher
 
@@ -145,7 +147,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\enable_booking.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install_desktop_launcher.ps1
 ~~~
 
-These commands are optional when using the single-launcher menu; option **5** registers a missing task as part of starting automation. For manual setup, the first command installs/updates the **Badminton Court Booking** Windows Scheduled Task and **always leaves it disabled with `PAUSED` present**. It never activates a fresh installation. The task starts one minute before the daily send time, but does not send while paused. The second command creates/overwrites **Enable Badminton Booking.cmd** on *your* Windows Desktop; despite its historical name, that launcher now **opens the CLI menu**, not the sender or the enable action. Do not run the Desktop installer if you need to preserve an unrelated file with the same Desktop name.
+These commands are optional when using the single-launcher menu; option **5** registers a missing task as part of starting automation. For manual setup, the first command installs/updates the **Badminton Court Booking** Windows Scheduled Task and **always leaves it disabled with `PAUSED` present**. It never activates a fresh installation. The task starts one minute before the daily send time, but does not send while paused. The second command creates/overwrites four shortcuts on *your* Windows Desktop: **Enable Badminton Booking.cmd** (despite its historical name, it **opens the CLI menu**, not the sender or the enable action), plus one-click **Start Badminton Booking.cmd**, **Stop Badminton Booking.cmd**, and **Reauthenticate Facebook.cmd** wrappers for the guarded root scripts. Do not run the Desktop installer if you need to preserve unrelated files with the same names.
 
 Both scripts operate on the current Windows user's environment; do not register the task under somebody else's Windows account. There is one task with this name per Windows machine, so separate clones using the same task name can conflict.
 
@@ -160,13 +162,7 @@ Expected after first installation: task **Disabled**, and `Test-Path` returns **
 
 ## 7. Enable, pause, and operate
 
-**Only when your schedule, recipient, IDs, and Facebook login are correct**, select **5** in the CLI and type `YES`. Alternatively run:
-
-~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start_booking.ps1
-~~~
-
-The enable script requires the local login marker, validates your configuration, and runs a fresh, **non-sending** Messenger `--check-auth` (which briefly opens Chrome) before synchronizing the trigger. It enables the Windows task and removes `PAUSED` only after successful verification. An expired or inaccessible Facebook session **blocks activation**; run `--login` again, then retry. It does **not** immediately send a booking message; the scheduled run handles the configured time.
+**Only when your schedule, recipient, IDs, and Facebook login are correct**, select **5** in the CLI and confirm with `y` — or simply double-click **Start Badminton Booking.cmd** (in the project folder or on your Desktop) for a one-click guarded start. The start script requires the local login marker, validates your configuration, and runs a fresh, **non-sending** Messenger `--check-auth` before synchronizing the trigger. It enables the Windows task and removes `PAUSED` only after successful verification. An expired or inaccessible Facebook session **blocks activation**; double-click **Reauthenticate Facebook.cmd** (or run `--login` again), then retry. It does **not** immediately send a booking message; the scheduled run handles the configured time.
 
 To stop bookings **indefinitely**, choose **6** in the CLI or run:
 
@@ -187,13 +183,14 @@ The sender also enforces one successful submission attempt per date, a **five-mi
 | Playwright cannot launch `channel="chrome"` | Install or repair **Google Chrome Stable** on Windows; the project does not use the downloaded Playwright Chromium channel |
 | `--validate-config` fails | Check JSON syntax, the HTTPS numeric Facebook conversation path, unique quoted numeric Student IDs, and replacement of **both** synthetic example values |
 | `--login` or `--check-auth` cannot find a composer | Log in again with `--login`, confirm that **your** Messenger conversation loads, close other automation Chrome instances, and check whether Facebook's page or login flow has changed |
-| Task is missing or Disabled | First register with `enable_booking.ps1`. Enabling requires an explicit CLI `YES` or `start_booking.ps1`, valid private settings, and a currently working Messenger session; a Disabled task with `PAUSED` is intentional |
+| Scheduled (invisible) run fails, but a visible check works | Compare with `--check-auth --headed`, re-login via **Reauthenticate Facebook.cmd**, then recover today's slot with `--send-now --headed`. To keep the daily scheduled run visible, add `--headed` to `scheduled_run.cmd` |
+| Task is missing or Disabled | Starting once (menu **5** or **Start Badminton Booking.cmd**) auto-registers a missing task; enabling always requires valid private settings and a currently working Messenger session; a Disabled task with `PAUSED` is intentional |
 | Task starts at the wrong clock time | Check Windows `Get-TimeZone`, schedule `send_time`, and the scheduled trigger (one minute earlier). Windows local time must match Bangkok for the documented behavior |
 | Task cannot register or is denied access | Run PowerShell under the intended interactive Windows account; inspect Windows Task Scheduler permissions and avoid accidentally switching to another account |
 | Task is Ready but no booking was sent | Inspect **local-only** `booking.log`/`task_console.log`, login state, current date skip/override, five-minute cutoff, and sleep/network interruptions. `Ready` alone does not confirm successful sending |
 | Corrupt `state.json` causes a blocked send | Stop automation first. Reconcile booking history and actual Messenger messages before restoring a known-correct local state; blindly deleting the file can cause duplicate requests |
 
-If your Facebook session expires, run `--login` again, followed by `--check-auth`. If Chrome or Messenger changes its interface, the composer locator may require a code update. No automated test can guarantee Facebook will keep the same UI.
+If your Facebook session expires, double-click **Reauthenticate Facebook.cmd** (or run `--login` again), followed by `--check-auth`. If Chrome or Messenger changes its interface, the composer locator may require a code update. No automated test can guarantee Facebook will keep the same UI.
 
 ## 9. Privacy and maintenance
 
@@ -224,6 +221,8 @@ The privacy check audits tracked/staged Git blobs for blocked paths and likely i
 | --- | --- |
 | `Enable Badminton Booking.cmd` | Recommended single-click entry point; opens safe setup and CLI controls |
 | `Manage Badminton Booking.cmd` / `scripts/launch_booking.ps1` | Initializes the local Python environment and runs the CLI; does not enable sending |
+| `Start Badminton Booking.cmd` / `Stop Badminton Booking.cmd` | One-click guarded start / indefinite pause wrappers |
+| `Reauthenticate Facebook.cmd` | One-click visible Facebook login for an expired session |
 | `booking.py` | Manual login, non-sending checks, Messenger sender, safety gates |
 | `booking_manager.py` | Interactive text menu and locally visible Student ID editing |
 | `booking_config.py` | Schedule/private validation and atomic saves |
@@ -231,7 +230,7 @@ The privacy check audits tracked/staged Git blobs for blocked paths and likely i
 | `enable_booking.ps1` | Register or update a **disabled** Windows task |
 | `start_booking.ps1` / `stop_booking.ps1` | Explicit enable / indefinite pause |
 | `sync_schedule.ps1` | Keep Task Scheduler's trigger aligned with local send time |
-| `scripts/install_desktop_launcher.ps1` | Install the Desktop CLI launcher |
+| `scripts/install_desktop_launcher.ps1` | Install the four Desktop launchers (menu, Start, Stop, Reauthenticate) |
 | `scheduled_run.cmd` | Actual scheduled sender (not a test command) |
 | `tests/` | Unit, synthetic integration, safety and first-run checks |
 | `AGENTS.md`, `LESSONS.md`, `CHANGELOG.md`, `MEMORY.md` | Maintainer instructions and project history |

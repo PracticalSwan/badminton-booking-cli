@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — One-click desktop operation and invisible scheduled sends
+
+- Desktop launchers now cover the full daily loop: the installer places one-click **Start**, **Stop**, and **Reauthenticate Facebook** shortcuts beside the menu launcher; the CLI start confirmation is a single `y` instead of typing `YES`.
+- The menu header previews the next configured booking (day, court time, send time) and shows a first-time setup hint until the synthetic private example is replaced.
+- Scheduled sends and non-sending session checks run Chrome **headlessly by default** (`--headed` restores a visible window; `--login` stays visible). Evidence: a live, non-sending headless `--check-auth` passed against the saved session in ~6 s; the `--headed` path was re-verified the same way. Research context: Chrome's new headless is the real Chrome binary (Playwright 1.49+ channels), and the 07:59 send is unattended either way.
+- README updated for the launchers, headless behavior, one-click start/stop and recovery fallback; fixed the stale `enable_booking.ps1`-first troubleshooting step and documented the previously unnamed Start/Stop/Reauthenticate CMDs.
+- Tests extended: Y/n start confirmation (accept/reject), visible-browser login, headless scheduled-send default, and a guard that the Desktop Enable launcher maps only to the menu. Suite: 67 tests green. The live task stayed Ready/RUNNING with PAUSED absent; `state.json`, private settings and `schedule.json` were untouched.
+
 ## 2026-11-22 — Recover Sunday booking and reduce transient composer failures
 
 - Diagnosed the scheduled 07:59 task: Messenger preparation timed out before submission; the Windows task and saved Facebook session were otherwise active.

@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import subprocess
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from booking_config import (
-    DAYS, ROOT, ConfigError, format_time, is_example_private, load_private,
-    load_schedule, parse_clock, save_private, save_schedule, validate_private,
-    validate_schedule, validate_slot,
+    DAYS, ROOT, ConfigError, booking_for_date, format_time, is_example_private,
+    load_private, load_schedule, parse_clock, save_private, save_schedule,
+    validate_private, validate_schedule, validate_slot,
 )
 
 PAUSED = ROOT / "PAUSED"
@@ -39,6 +39,30 @@ def booking_status() -> str:
     if PAUSED.exists():
         return "PAUSED"
     return "RUNNING" if task_state() in ("Ready", "Running") else "PAUSED"
+
+
+def next_booking_text(config: dict) -> str:
+    """One-line preview of the next configured booking for the status header."""
+    today = date.today()
+    for offset in range(8):
+        day = today + timedelta(days=offset)
+        try:
+            slot = booking_for_date(config, day)
+        except (ConfigError, KeyError, TypeError):
+            return ""  # An unvalidated preview must never break the menu.
+        if slot:
+            label = "today" if offset == 0 else day.strftime("%a")
+            return (f"Next booking {label} {format_time(slot['start'])}-{format_time(slot['end'])}"
+                    f"; message sent {format_time(config['send_time'])}")
+    return "No upcoming bookings scheduled"
+
+
+def needs_first_setup() -> bool:
+    """True when private settings are missing or still the synthetic example."""
+    try:
+        return is_example_private(load_private())
+    except ConfigError:
+        return True
 
 
 def show_settings(config: dict) -> None:
@@ -264,6 +288,9 @@ def main() -> int:
         while True:
             config = load_schedule()
             print(f"\n=== Badminton Booking | {booking_status()} ===")
+            print(next_booking_text(config))
+            if needs_first_setup():
+                print("First-time setup: choose 3 to connect Facebook, then 5 to start automatic booking.")
             print("1. View booking status and schedule")
             print("2. Edit booking schedule")
             print("3. Facebook setup and login")
@@ -284,7 +311,7 @@ def main() -> int:
                 elif choice == "4":
                     manage_student_ids()
                 elif choice == "5":
-                    if prompt("Start automatic Messenger bookings? Type YES to confirm: ") == "YES":
+                    if prompt("Start automatic Messenger bookings? [y/n]: ").lower() in ("y", "yes"):
                         run_control("start_booking.ps1")
                     else:
                         print("Cancelled.")

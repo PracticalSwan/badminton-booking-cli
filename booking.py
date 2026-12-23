@@ -93,10 +93,11 @@ def find_composer(page, timeout_ms: int = 30000):
     raise RuntimeError("Messenger composer not found. Login may have expired or Facebook changed.")
 
 
-def open_context(playwright):
+def open_context(playwright, *, headless: bool = True):
+    """Run invisible by default; only manual login needs a visible window."""
     return playwright.chromium.launch_persistent_context(
         user_data_dir=str(PROFILE_DIR),
-        headless=False,
+        headless=headless,
         channel="chrome",
         viewport={"width": 1280, "height": 900},
     )
@@ -111,7 +112,7 @@ def authenticate() -> int:
     print("Log in manually in the Facebook browser window. Do not enter credentials in this console.")
     print("After the intended booking conversation is visible, return here and press ENTER.")
     with sync_playwright() as playwright:
-        context = open_context(playwright)
+        context = open_context(playwright, headless=False)
         try:
             page = get_page(context)
             page.goto(private["chat_url"], wait_until="domcontentloaded", timeout=60000)
@@ -129,10 +130,10 @@ def authenticate() -> int:
             context.close()
 
 
-def check_auth() -> int:
+def check_auth(*, headed: bool = False) -> int:
     private = load_operational_private()
     with sync_playwright() as playwright:
-        context = open_context(playwright)
+        context = open_context(playwright, headless=not headed)
         try:
             page = get_page(context)
             page.goto(private["chat_url"], wait_until="domcontentloaded", timeout=60000)
@@ -154,7 +155,7 @@ def wait_until(target: datetime) -> None:
         time.sleep(3 if remaining > 10 else 0.15 if remaining > 1 else 0.02)
 
 
-def run_booking(*, send_now: bool = False) -> int:
+def run_booking(*, send_now: bool = False, headed: bool = False) -> int:
     now = datetime.now(TZ)
     day = now.date()
     # Fail closed even for manually launched copies while the Windows task is disabled.
@@ -187,9 +188,10 @@ def run_booking(*, send_now: bool = False) -> int:
     message = compose_message(slot, private)
     if send_now:
         log("Explicit send-now requested; scheduled time cutoff is bypassed for this one attempt.")
-    log(f"Preparing booking request for {day.isoformat()} (message contents withheld).")
+    browser_mode = "visible" if headed else "headless"
+    log(f"Preparing booking request for {day.isoformat()} ({browser_mode} browser, message contents withheld).")
     with sync_playwright() as playwright:
-        context = open_context(playwright)
+        context = open_context(playwright, headless=not headed)
         try:
             page = get_page(context)
             # Retry only preparation failures. Never retry after pressing Enter: delivery may be ambiguous.
@@ -270,17 +272,18 @@ def main() -> int:
     parser.add_argument("--send-now", action="store_true", help="Explicit one-time booking for today's configured slot; bypass time cutoff, keep duplicate guard")
     parser.add_argument("--self-test", action="store_true", help="Validate current weekly schedule (no Facebook)")
     parser.add_argument("--validate-config", action="store_true", help="Validate schedule and own private settings, without Facebook")
+    parser.add_argument("--headed", action="store_true", help="Show the Chrome window during checks or sending (login is always visible)")
     args = parser.parse_args()
     try:
         if args.login:
             return authenticate()
         if args.check_auth:
-            return check_auth()
+            return check_auth(headed=args.headed)
         if args.self_test:
             return self_test()
         if args.validate_config:
             return validate_installation()
-        return run_booking(send_now=args.send_now)
+        return run_booking(send_now=args.send_now, headed=args.headed)
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 5

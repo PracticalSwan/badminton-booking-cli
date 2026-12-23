@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import booking
 from booking_config import ConfigError, validate_private
@@ -28,6 +28,19 @@ class FirstRunTests(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 booking.authenticate()
             browser.assert_not_called()
+
+    def test_manual_login_always_uses_visible_browser(self):
+        configured = {"chat_url": "https://www.facebook.com/messages/t/00000000",
+                      "student_ids": ["000001"]}
+        with patch.object(booking, "load_private", return_value=configured), \
+             patch.object(booking, "sync_playwright"), \
+             patch.object(booking, "open_context", return_value=MagicMock()) as context, \
+             patch.object(booking, "find_composer"), \
+             patch.object(booking, "AUTH_MARKER") as marker, \
+             patch("builtins.input", return_value=""):
+            booking.authenticate()
+        self.assertFalse(context.call_args.kwargs["headless"])
+        marker.write_text.assert_called_once()
 
     def test_realistic_synthetic_values_pass_operational_guard(self):
         configured = {"chat_url": "https://www.facebook.com/messages/t/00000000",
@@ -59,6 +72,13 @@ class FirstRunTests(unittest.TestCase):
         self.assertNotIn("scheduled_run.cmd", bootstrap)
         self.assertNotIn("start_booking.ps1", bootstrap)
         self.assertNotIn("stop_booking.ps1", bootstrap)
+
+    def test_desktop_enable_launcher_never_enables_directly(self):
+        installer = (ROOT / "scripts" / "install_desktop_launcher.ps1").read_text(encoding="utf-8")
+        self.assertIn("'Enable Badminton Booking.cmd'; Target = Join-Path $Root 'Manage Badminton Booking.cmd'",
+                      installer)
+        self.assertNotIn("enable_booking.ps1", installer)
+        self.assertNotIn("scheduled_run.cmd", installer)
 
     def test_explicit_start_checks_auth_and_config_before_enabling(self):
         content = (ROOT / "start_booking.ps1").read_text(encoding="utf-8")

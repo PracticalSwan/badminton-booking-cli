@@ -2,6 +2,12 @@
 
 Read at the start of every maintenance task. Add only evidence-backed findings.
 
+## 2026-12-24
+
+- Playwright 1.62 with `channel="chrome"` uses Chrome's new headless (the real Chrome binary; old headless was removed in Chrome 132). The persistent `chrome_profile` session worked identically headless: a live non-sending `--check-auth` passed in ~6 s, headed and headless both. Field research reported Facebook flagging headless sessions on older stacks (pre-2024 Selenium/pyppeteer), but the 07:59 scheduled send is fully unattended, so a visible window would not make a checkpoint recoverable anyway; invisible-by-default with `--headed` fallback was chosen. Re-verify if Facebook changes login/UI behavior.
+- A unit test that calls the real `authenticate()` against a MagicMock page can unexpectedly reach the success path and write files: it rewrote the live `auth.ok` timestamp during this pass. Any test exercising login flows must patch `AUTH_MARKER` and `find_composer`. `auth.ok` is existence-checked only, so functional impact was nil — but tests must never touch live runtime files.
+- Menu helpers must tolerate synthetic config stubs: the new next-booking header initially crashed `test_exit_without_modification` (KeyError on a minimal `{"version": 1}` dict). Preview helpers degrade to an empty hint instead of raising; validated configs always reach the rich preview.
+
 ## 2026-11-22
 
 - The enabled task launched at 07:59 on Sunday and exited with result 4 after a Messenger `TimeoutError` at 07:59:41, before logging composer readiness. A fresh non-sending check at 09:00 verified an accessible composer; intermittent page/composer preparation is a plausible cause, while its precise step was not logged.
