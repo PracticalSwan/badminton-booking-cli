@@ -73,12 +73,15 @@ class FirstRunTests(unittest.TestCase):
         self.assertNotIn("start_booking.ps1", bootstrap)
         self.assertNotIn("stop_booking.ps1", bootstrap)
 
-    def test_desktop_enable_launcher_never_enables_directly(self):
+    def test_desktop_installer_installs_only_the_menu_launcher(self):
         installer = (ROOT / "scripts" / "install_desktop_launcher.ps1").read_text(encoding="utf-8")
-        self.assertIn("'Enable Badminton Booking.cmd'; Target = Join-Path $Root 'Manage Badminton Booking.cmd'",
-                      installer)
-        self.assertNotIn("enable_booking.ps1", installer)
-        self.assertNotIn("scheduled_run.cmd", installer)
+        self.assertIn("'Enable Badminton Booking.cmd'", installer)
+        self.assertIn("Manage Badminton Booking.cmd", installer)
+        # Exactly one Desktop icon: no extra shortcuts and no direct enabling.
+        for unwanted in ("enable_booking.ps1", "scheduled_run.cmd",
+                         "Start Badminton Booking.cmd", "Stop Badminton Booking.cmd",
+                         "Reauthenticate Facebook.cmd"):
+            self.assertNotIn(unwanted, installer)
 
     def test_explicit_start_checks_auth_and_config_before_enabling(self):
         content = (ROOT / "start_booking.ps1").read_text(encoding="utf-8")

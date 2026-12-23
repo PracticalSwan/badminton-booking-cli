@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Back to a single Desktop launcher
+
+- At the user's request, the Desktop carries exactly **one** launcher again: **Enable Badminton Booking.cmd** (opens the CLI menu). The Start/Stop/Reauthenticate Desktop shortcuts installed earlier today were removed; `scripts/install_desktop_launcher.ps1` installs only that menu shortcut, and a test now pins single-launcher behavior.
+- The guarded **Start**, **Stop**, and **Reauthenticate Facebook** CMD files remain in the project folder for direct use and for other users, and the same actions stay available as CLI menu options 5, 6, and 3.
+- README, AGENTS.md, LESSONS.md and project memory updated; Desktop cleanup verified (one icon remains). Suite: 68 tests green; full-history privacy audit clean; live booking state untouched.
+
 ## 2026-12-24 — Repository made intentionally public; audit hardened to full history
 
 - The owner made the GitHub repository **public** by choice. Before publishing: a full-history audit scanned all commits with fixed-string markers built from the local private settings (URL, recipient ID, Student IDs) plus credential patterns — no secrets found anywhere in history. Tracked-file list and `.gitignore` verified; private runtime files were never committed.

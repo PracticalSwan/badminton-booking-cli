@@ -6,7 +6,7 @@ Windows-only, text-based automation for sending badminton court booking requests
 
 ## Quick start: one file
 
-**After you have downloaded or cloned this repository**, double-click **`Enable Badminton Booking.cmd`** in the project folder (or the Desktop copy of the same name). The installer script can also place three more one-click Desktop shortcuts next to it: **Start Badminton Booking**, **Stop Badminton Booking**, and **Reauthenticate Facebook**.
+**After you have downloaded or cloned this repository**, double-click **`Enable Badminton Booking.cmd`** in the project folder — or the single Desktop launcher of the same name that `scripts/install_desktop_launcher.ps1` installs. Starting, pausing, and Facebook re-login are menu options inside it; Start/Stop/Reauthenticate CMD files also remain in the project folder.
 
 On first launch, it creates `.venv`, installs the pinned Python packages if needed, and makes your **local-only** settings file. It starts **PAUSED**: nothing is booked or sent automatically. Subsequent launches keep your configured schedule, Facebook session, Student IDs, and running/paused state unchanged.
 
@@ -147,7 +147,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\enable_booking.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install_desktop_launcher.ps1
 ~~~
 
-These commands are optional when using the single-launcher menu; option **5** registers a missing task as part of starting automation. For manual setup, the first command installs/updates the **Badminton Court Booking** Windows Scheduled Task and **always leaves it disabled with `PAUSED` present**. It never activates a fresh installation. The task starts one minute before the daily send time, but does not send while paused. The second command creates/overwrites four shortcuts on *your* Windows Desktop: **Enable Badminton Booking.cmd** (despite its historical name, it **opens the CLI menu**, not the sender or the enable action), plus one-click **Start Badminton Booking.cmd**, **Stop Badminton Booking.cmd**, and **Reauthenticate Facebook.cmd** wrappers for the guarded root scripts. Do not run the Desktop installer if you need to preserve unrelated files with the same names.
+These commands are optional when using the single-launcher menu; option **5** registers a missing task as part of starting automation. For manual setup, the first command installs/updates the **Badminton Court Booking** Windows Scheduled Task and **always leaves it disabled with `PAUSED` present**. It never activates a fresh installation. The task starts one minute before the daily send time, but does not send while paused. The second command creates/overwrites **exactly one** shortcut on *your* Windows Desktop: **Enable Badminton Booking.cmd** — despite its historical name, it **opens the CLI menu**, not the sender or the enable action. Start/Stop/Reauthenticate CMD files stay in the project folder. Do not run the Desktop installer if you need to preserve an unrelated file with the same Desktop name.
 
 Both scripts operate on the current Windows user's environment; do not register the task under somebody else's Windows account. There is one task with this name per Windows machine, so separate clones using the same task name can conflict.
 
@@ -162,7 +162,7 @@ Expected after first installation: task **Disabled**, and `Test-Path` returns **
 
 ## 7. Enable, pause, and operate
 
-**Only when your schedule, recipient, IDs, and Facebook login are correct**, select **5** in the CLI and confirm with `y` — or simply double-click **Start Badminton Booking.cmd** (in the project folder or on your Desktop) for a one-click guarded start. The start script requires the local login marker, validates your configuration, and runs a fresh, **non-sending** Messenger `--check-auth` before synchronizing the trigger. It enables the Windows task and removes `PAUSED` only after successful verification. An expired or inaccessible Facebook session **blocks activation**; double-click **Reauthenticate Facebook.cmd** (or run `--login` again), then retry. It does **not** immediately send a booking message; the scheduled run handles the configured time.
+**Only when your schedule, recipient, IDs, and Facebook login are correct**, select **5** in the CLI and confirm with `y` — or double-click **Start Badminton Booking.cmd** in the project folder for a one-click guarded start. The start script requires the local login marker, validates your configuration, and runs a fresh, **non-sending** Messenger `--check-auth` before synchronizing the trigger. It enables the Windows task and removes `PAUSED` only after successful verification. An expired or inaccessible Facebook session **blocks activation**; double-click **Reauthenticate Facebook.cmd** in the project folder (or run `--login` again), then retry. It does **not** immediately send a booking message; the scheduled run handles the configured time.
 
 To stop bookings **indefinitely**, choose **6** in the CLI or run:
 
@@ -230,7 +230,7 @@ The privacy check audits tracked/staged Git blobs for blocked paths and likely i
 | `enable_booking.ps1` | Register or update a **disabled** Windows task |
 | `start_booking.ps1` / `stop_booking.ps1` | Explicit enable / indefinite pause |
 | `sync_schedule.ps1` | Keep Task Scheduler's trigger aligned with local send time |
-| `scripts/install_desktop_launcher.ps1` | Install the four Desktop launchers (menu, Start, Stop, Reauthenticate) |
+| `scripts/install_desktop_launcher.ps1` | Install the single Desktop menu launcher |
 | `scheduled_run.cmd` | Actual scheduled sender (not a test command) |
 | `tests/` | Unit, synthetic integration, safety and first-run checks |
 | `AGENTS.md`, `LESSONS.md`, `CHANGELOG.md`, `MEMORY.md` | Maintainer instructions and project history |
