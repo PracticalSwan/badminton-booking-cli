@@ -75,6 +75,31 @@ class SafetyTests(unittest.TestCase):
                                     cwd=repo, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, "Hex hash should not be misidentified: " + result.stderr)
 
+    def test_privacy_check_full_mode_blocks_removed_historical_leak(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            (repo / "scripts").mkdir()
+            source = (ROOT / "scripts" / "privacy_check.py").read_text(encoding="utf-8")
+            (repo / "scripts" / "privacy_check.py").write_text(source, encoding="utf-8")
+            leak = "456" + "7890"  # Assembled in pieces: the test source holds no real-looking ID.
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True, capture_output=True)
+            (repo / "leak.txt").write_text("old student " + leak, encoding="utf-8")
+            subprocess.run(["git", "add", "leak.txt", "scripts/privacy_check.py"],
+                           cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "-c", "user.email=t@example.test", "-c", "user.name=t",
+                            "commit", "-qm", "leak"], cwd=repo, check=True, capture_output=True)
+            (repo / "leak.txt").write_text("clean", encoding="utf-8")
+            subprocess.run(["git", "add", "leak.txt"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["git", "-c", "user.email=t@example.test", "-c", "user.name=t",
+                            "commit", "-qm", "clean"], cwd=repo, check=True, capture_output=True)
+            default = subprocess.run([sys.executable, str(repo / "scripts" / "privacy_check.py")],
+                                     cwd=repo, text=True, capture_output=True)
+            self.assertEqual(default.returncode, 0,
+                             "Default mode audits staged content only: " + default.stderr)
+            full = subprocess.run([sys.executable, str(repo / "scripts" / "privacy_check.py"), "--full"],
+                                  cwd=repo, text=True, capture_output=True)
+            self.assertNotEqual(full.returncode, 0, "Full mode must block a removed historical leak")
+
 
 if __name__ == "__main__":
     unittest.main()

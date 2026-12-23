@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 — Repository made intentionally public; audit hardened to full history
+
+- The owner made the GitHub repository **public** by choice. Before publishing: a full-history audit scanned all commits with fixed-string markers built from the local private settings (URL, recipient ID, Student IDs) plus credential patterns — no secrets found anywhere in history. Tracked-file list and `.gitignore` verified; private runtime files were never committed.
+- `scripts/privacy_check.py` gained `--full` (CI-enabled): scans every historical commit in addition to staged blobs. History scanning drops `git log -p` metadata (author emails embed GitHub numeric IDs; `index` lines carry pure-decimal blob hashes) and exempts strictly sequential documentation placeholders such as `123456789` (removed from the repo in commit edffa35).
+- README, AGENTS.md, project memory and this changelog updated from the private-repository posture to the public one: anyone can clone, no collaborator access needed, and the privacy audit is the protection — never commit `booking.private.json`, `auth.ok`, `state.json`, `PAUSED`, logs, or browser profiles.
+- Suite: 68 tests green (new regression test: `--full` blocks a leak that was added and later removed from history). Live task stayed Ready/RUNNING; local private files untouched.
+
 ## 2026-12-24 — One-click desktop operation and invisible scheduled sends
 
 - Desktop launchers now cover the full daily loop: the installer places one-click **Start**, **Stop**, and **Reauthenticate Facebook** shortcuts beside the menu launcher; the CLI start confirmation is a single `y` instead of typing `YES`.

@@ -2,7 +2,7 @@
 
 Windows-only, text-based automation for sending badminton court booking requests through Facebook Messenger. Each installation uses **its owner's Facebook account, Messenger conversation, Student IDs, and schedule**. No Facebook password is stored in the program. **Messages are not sent during setup or authentication checks.**
 
-> **Access:** This GitHub repository is private. Ask the owner for GitHub collaborator access before cloning. This guide does not require or include the original author's private settings or browser profile.
+> **Access:** This GitHub repository is **public** and contains only sanitized source code — never private settings, Student IDs, or browser profiles. Anyone can clone or download it; each installation still uses **its owner's** Facebook account, Messenger conversation, Student IDs, and schedule. This guide does not require or include the original author's private settings or browser profile.
 
 ## Quick start: one file
 
@@ -28,14 +28,14 @@ The menu header shows your status plus a preview of the next configured booking 
 
 For a new installation: choose **3** to enter your own Messenger conversation URL and Student IDs, then log in to your own Facebook account in the Chrome window. Choose **2** to set your weekly booking schedule and sending time. Choose **5** only when ready to begin automatic booking. You can always choose **6** to pause indefinitely.
 
-**Before running the launcher:** install Python 3.10–3.12 (3.12 recommended) with the Windows `py` launcher, and Google Chrome. Git is needed only if you clone or contribute using Git. If you are cloning the private repository, you must have collaborator access. Detailed manual setup and troubleshooting follow.
+**Before running the launcher:** install Python 3.10–3.12 (3.12 recommended) with the Windows `py` launcher, and Google Chrome. Git is needed only if you clone or contribute using Git. Detailed manual setup and troubleshooting follow.
 
 ## 1. Prerequisites (Windows)
 
 - Windows 10/11 with Windows PowerShell 5.1, Task Scheduler, and an interactive Windows user session.
 - **Python 3.12** with the Windows `py` launcher (the GitHub Actions test environment uses 3.12). Get it from [python.org](https://www.python.org/downloads/windows/). Python 3.10+ is required by the syntax, but 3.12 is recommended.
 - **Google Chrome (Stable)**, installed locally from [google.com/chrome](https://www.google.com/chrome/). The sender launches the installed browser using Playwright's `channel="chrome"`. A separate Playwright Chromium download is **not** required; `playwright install` alone does not replace the Chrome requirement.
-- **Git for Windows** from [git-scm.com](https://git-scm.com/download/win), plus access to this private repository. A GitHub ZIP download is an alternative once granted access, but Git is needed for the included privacy audit and version control.
+- **Git for Windows** from [git-scm.com](https://git-scm.com/download/win). A GitHub ZIP download is an alternative, but Git is needed for the included privacy audit and version control.
 - A Facebook account that can open the **specific Messenger conversation** to which you are authorized to send booking requests.
 
 The Python sender interprets times in **Asia/Bangkok**. Windows Task Scheduler uses the **computer's local time zone**. For correct scheduling, this Windows computer must also use Bangkok time (UTC+07:00). Check with `Get-TimeZone` in PowerShell; changing the computer's time zone is a separate system-wide decision.
@@ -178,7 +178,7 @@ The sender also enforces one successful submission attempt per date, a **five-mi
 
 | Symptom | What to check |
 | --- | --- |
-| `git clone` says repository not found or access denied | Request collaborator access, accept the GitHub invitation and authenticate Git for Windows with your **own** GitHub account |
+| `git clone` fails | Check the repository URL and your internet connection; cloning this public repository needs no GitHub account |
 | `py -3.12` or `.venv\Scripts\python.exe` is missing | Install Python 3.12 with the Windows launcher, create `.venv`, and run the pinned `pip install -r requirements.txt` step again |
 | Playwright cannot launch `channel="chrome"` | Install or repair **Google Chrome Stable** on Windows; the project does not use the downloaded Playwright Chromium channel |
 | `--validate-config` fails | Check JSON syntax, the HTTPS numeric Facebook conversation path, unique quoted numeric Student IDs, and replacement of **both** synthetic example values |
@@ -194,7 +194,7 @@ If your Facebook session expires, double-click **Reauthenticate Facebook.cmd** (
 
 ## 9. Privacy and maintenance
 
-Keep **`booking.private.json`**, `auth.ok`, `PAUSED`, `state.json`, `chrome_profile/`, `browser_profile/`, `.venv/`, cookies, and logs **on your own computer only**. They are listed in `.gitignore`. Never upload them to GitHub, issues, support requests, chat, or screenshots, even if the repository remains private.
+Keep **`booking.private.json`**, `auth.ok`, `PAUSED`, `state.json`, `chrome_profile/`, `browser_profile/`, `.venv/`, cookies, and logs **on your own computer only**. They are listed in `.gitignore`. Never upload them to GitHub, issues, support requests, chat, or screenshots. **The repository is public:** `scripts/privacy_check.py` runs in CI on every push — including a `--full` pass over all historical commits — and rejects private runtime files, credentials, and identity-like numeric values. The audit is a safety net, not permission: review every staged file yourself.
 
 `schedule.json` is version-controlled, so your customized slots may appear as a local Git modification. Only commit it when you intentionally want to share those scheduling choices; it is not needed to publish general setup improvements.
 
