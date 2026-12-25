@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — First live headless send verified; missed-day guard exercised
+
+- The 2026-12-24 07:59 scheduled run completed the first production send in headless mode: composer prepared invisibly, submitted at 08:00:00, confirmed by cleared composer at 08:00:02, and recorded in `state.json`. The headless default is now production-proven; court reservation beyond the cleared composer remains independently unverified, as always.
+- The host was off or asleep at the 2026-12-25 send time, so no morning run occurred. Task Scheduler's StartWhenAvailable catch-up fired the missed instance at 20:28:37 when the machine returned; the five-minute cutoff guard correctly refused (log: "Nothing sent", exit code 3 — the designed missed-window code), so that day's 17:00–18:30 booking was not sent and the window had passed for recovery.
+- Verified afterwards: task Ready with next run 2026-12-26 07:59, PAUSED absent, `booking.private.json` byte-identical; `state.json` changed only by the designed 2026-12-24 send record. Documentation-only pass; no code changed, task and live state untouched.
+
 ## 2026-12-24 — Back to a single Desktop launcher
 
 - At the user's request, the Desktop carries exactly **one** launcher again: **Enable Badminton Booking.cmd** (opens the CLI menu). The Start/Stop/Reauthenticate Desktop shortcuts installed earlier today were removed; `scripts/install_desktop_launcher.ps1` installs only that menu shortcut, and a test now pins single-launcher behavior.

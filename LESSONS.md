@@ -2,6 +2,12 @@
 
 Read at the start of every maintenance task. Add only evidence-backed findings.
 
+## 2026-12-25
+
+- Headless-by-default is production-proven: the 2026-12-24 07:59 scheduled send prepared and submitted invisibly (confirmed by cleared composer at 08:00:02) with no behavior difference from earlier headed runs.
+- A missed day fails silently by design: with the host off at send time no run happens, and the StartWhenAvailable catch-up fires only when the machine returns — the five-minute cutoff then refuses (exit 3) and that day's booking is lost. Observed live 2026-12-25 (catch-up ran 20:28:37). README already requires an awake host near send time and documents `--send-now`; a wake-time notification would be the candidate improvement if missed days recur.
+- Scheduled-task "Last Task Result: 3" after a catch-up run is the designed missed-window exit code (`booking.py`), not a crash.
+
 ## 2026-12-24
 
 - UX correction: the user wants exactly **one** Desktop icon — the Enable menu launcher. The four-shortcut installer from earlier the same day was reverted on request; Desktop extras were removed and the installer test now pins single-launcher behavior. Install nothing on the Desktop beyond what was explicitly requested.
